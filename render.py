@@ -490,7 +490,7 @@ def build():
     draw.text((x0, bot_y), "WHERE IT HAPPENED", font=F_SANS_B(12), fill=INK)
     draw_map(draw, x0, bot_y + 16, 300, bot_h - 16, stories.BIG + stories.SMALL)
     ax = x0 + 312
-    draw.text((ax, bot_y), "ALSO ON SATURDAY 28 NOVEMBER", font=F_SANS_B(12), fill=INK)
+    draw.text((ax, bot_y), "ALSO IN THE SATURDAY EDITION", font=F_SANS_B(12), fill=INK)
     col_w = (CW - 312 - 12) // 2
     fnt = F_SANS(10)
     for i, (text, src) in enumerate(stories.BRIEFS):

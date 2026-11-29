@@ -108,7 +108,7 @@ SMALL = [
     {
         "num": 6, "kicker": "MYANMAR \u00b7 STRIKES",
         "title": "~30 KILLED IN DAY OF STRIKES",
-        "body": "Wedding and market hit; 21 dead at the wedding, 5 children.",
+        "body": "Wedding and market hit; 21 dead, 5 children; 9 at market.",
         "source": "AFP", "tag": "REPORTED",
         "banner": "~30 KILLED",
         "lon": 96.0, "lat": 20.0,
