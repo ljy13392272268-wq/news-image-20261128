@@ -311,14 +311,16 @@ def draw_map(draw, x, y, w, h, stories13):
         draw.polygon(pts, fill=MAP_LAND, outline=(180, 168, 140))
     # Fixed nudges for pins whose true spots collide: the disc is drawn
     # at the nudged spot, with a thin leader back to the true spot.
-    # Chosen so every pair of discs stays at least ~13px apart (r=6
-    # single-digit, r=7 two-digit). Pin 3 sits due south of Melbourne
-    # in Bass Strait (0,+4): the old (-9,-4) put it on the Eyre
-    # Peninsula coast, ~1,000 km from Melbourne. Pins 9 (Doha) and 12
-    # (Gaza) sit on their true spots now that the peninsula and Levant
-    # coast are drawn; the old nudges put 9 over Iraq/Syria and 12
-    # over Egypt/Sudan.
-    PIN_OFFSETS = {3: (0, 4), 7: (-10, 4), 10: (0, -8), 13: (10, 6)}
+    # PIL ellipse bboxes are inclusive, so a disc is 2r+1 px wide
+    # (r=6: 13px, r=7: 15px); a 6/7 pair needs 14.0px centre distance
+    # to clear. Pin 3 sits due south of Melbourne in open sea (0,+4)
+    # at -42.4S, Tasmania's latitude (Tasmania is not drawn), and its
+    # leader is hidden inside the disc, so no leader is visible: the
+    # old (-9,-4) put it on the Eyre Peninsula coast, ~1,000 km from
+    # Melbourne. Pins 9 (Doha) and 12 (Gaza) sit on their true spots
+    # now that the peninsula and Levant coast are drawn; the old
+    # nudges put 9 over Iraq/Syria and 12 over Egypt/Sudan.
+    PIN_OFFSETS = {3: (0, 4), 4: (0, -3), 7: (-10, 4), 10: (0, -8), 13: (10, 6)}
     # Pass 1: leaders only. Pass 2: discs + labels. Pin 13's leader
     # starts inside pin 9's disc, so drawing leaders after discs left
     # a red streak across pin 9.
@@ -331,10 +333,13 @@ def draw_map(draw, x, y, w, h, stories13):
             draw.line([px, py, px + ox, py + oy], fill=RED, width=1)
     for item, (px, py) in zip(stories13, centres):
         label = str(item["num"])
-        # Two-digit discs are r=7 (14px): at 8px the labels are 11.1px
-        # wide, which the r=6 disc clipped at the edges ("12" lost its
-        # 2, "13" lost its 3). Tightest pair is 3-10 at 14.2px, so no
-        # pair of discs touches (6+7=13).
+        # Two-digit discs are r=7 (15px wide): at 8px the labels are
+        # 11.1px wide, which the r=6 disc clipped at the edges ("12"
+        # lost its 2, "13" lost its 3). Tightest pairs are 3-10 at
+        # 14.20px and 9-12 at 14.87px (3-10's rings are tangent at 1:1,
+        # left as-is: pin 3 cannot move without leaving Melbourne
+        # further behind or pressing the coast); 4-13 was 14.17px with
+        # rings touching, so pin 4 is nudged (0,-3) to 17.15px.
         r = 7 if len(label) > 1 else 6
         draw.ellipse([px - r, py - r, px + r, py + r], fill=RED,
                      outline=(255, 255, 255), width=1)
@@ -411,7 +416,7 @@ def build():
 
     # date
     draw.text((x0, 32), stories.DATE_LINE, font=F_SERIF_B(62), fill=INK)
-    draw.text((x0, 100), stories.SUBHEAD, font=F_SANS_B(19), fill=RED)
+    draw.text((x0, 104), stories.SUBHEAD, font=F_SANS_B(19), fill=RED)
 
     # KPI strip
     ky, kh = 126, 44
