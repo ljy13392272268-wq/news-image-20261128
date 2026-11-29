@@ -311,25 +311,37 @@ def draw_map(draw, x, y, w, h, stories13):
         draw.polygon(pts, fill=MAP_LAND, outline=(180, 168, 140))
     # Fixed nudges for pins whose true spots collide: the disc is drawn
     # at the nudged spot, with a thin leader back to the true spot.
-    # Chosen so every pair of discs stays at least ~13px apart (r=6).
-    # Pins 9 (Doha) and 12 (Gaza) sit on their true spots now that the
-    # peninsula and Levant coast are drawn; the old nudges put 9 over
-    # Iraq/Syria and 12 over Egypt/Sudan.
-    PIN_OFFSETS = {3: (-9, -4), 7: (-10, 4), 10: (0, -8), 13: (10, 6)}
+    # Chosen so every pair of discs stays at least ~13px apart (r=6
+    # single-digit, r=7 two-digit). Pin 3 sits due south of Melbourne
+    # in Bass Strait (0,+4): the old (-9,-4) put it on the Eyre
+    # Peninsula coast, ~1,000 km from Melbourne. Pins 9 (Doha) and 12
+    # (Gaza) sit on their true spots now that the peninsula and Levant
+    # coast are drawn; the old nudges put 9 over Iraq/Syria and 12
+    # over Egypt/Sudan.
+    PIN_OFFSETS = {3: (0, 4), 7: (-10, 4), 10: (0, -8), 13: (10, 6)}
+    # Pass 1: leaders only. Pass 2: discs + labels. Pin 13's leader
+    # starts inside pin 9's disc, so drawing leaders after discs left
+    # a red streak across pin 9.
+    centres = []
     for item in stories13:
         px, py = project(item["lon"], item["lat"], box)
         ox, oy = PIN_OFFSETS.get(item["num"], (0, 0))
+        centres.append((px + ox, py + oy))
         if (ox, oy) != (0, 0):
             draw.line([px, py, px + ox, py + oy], fill=RED, width=1)
-            px, py = px + ox, py + oy
-        r = 6
+    for item, (px, py) in zip(stories13, centres):
+        label = str(item["num"])
+        # Two-digit discs are r=7 (14px): at 8px the labels are 11.1px
+        # wide, which the r=6 disc clipped at the edges ("12" lost its
+        # 2, "13" lost its 3). Tightest pair is 3-10 at 14.2px, so no
+        # pair of discs touches (6+7=13).
+        r = 7 if len(label) > 1 else 6
         draw.ellipse([px - r, py - r, px + r, py + r], fill=RED,
                      outline=(255, 255, 255), width=1)
         # Two-digit labels need a smaller font: at 9px they are 12.5px
         # wide, wider than the 12px disc, so the white digits spill onto
         # the pale map and get cut. (No condensed font is installed on
         # this system, so 8px regular bold is used instead: 11.1px.)
-        label = str(item["num"])
         if len(label) > 1:
             fnt = F_SANS_B(8)
             tw = text_w(draw, label, fnt)
