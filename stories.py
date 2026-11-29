@@ -173,25 +173,25 @@ SMALL = [
 
 # One line each: text, then source.
 BRIEFS = [
-    ("US pressed Venezuela, Iraq to quit OPEC", "Reuters"),
-    ("UN chief condemns Thursday's Kuwait drone attack", "UN"),
+    ("Netanyahu offers Eisenkot first turn as PM", "AP"),
+    ("Sanaa strikes wound 15; Houthis blame Saudis", "AP"),
     ("Iran used Starlink in attacks on US forces", "Reuters"),
     ("CENTCOM denies Iran's carrier-strike claims", "CENTCOM"),
     ("OPEC+ meets Sunday to set 2027 quotas", "Reuters"),
     ("Kamchatka M6.7 quake, no damage reported", "USGS"),
-    ("Norse Atlantic Norway unit files for bankruptcy", "ANI"),
+    ("Brentford stun Man Utd 4-0 at Old Trafford", "AP"),
     ("Argentina loses Falklands drilling halt bid, 18-3", "Wires"),
     ("USC routs No. 9 UCLA 45-10", "Sportradar"),
     ("Charlotte sweep Chicago 2-1, 95th-minute winner", "TSN"),
     ("Houston 3-2 San Jose, Foster 94th-minute winner", "theScore"),
     ("Philadelphia Union 1-0 New England in Game 2", "theScore"),
-    ("Tryon 56 off 17 lifts Renegades to WBBL final", "cricket.com.au"),
+    ("Tryon 56 off 17 lifts Renegades to WBBL finals", "cricket.com.au"),
     ("Taal plume reaches 700 m, Alert Level 1 holds", "PHIVOLCS"),
     ("Bulgaria Code Red snow, gales in 6 districts", "Wires"),
     ("McCrae landslide damages house after rain", "Wires"),
     ("Albertinia wildfire burns uncontained", "Wires"),
     ("Bitcoin holds below $60,000 at ~$59,300", "Finnhub"),
-    ("Air Force's Cloud One breach via unpatched server", "Reports"),
+    ("Ohio State routs Michigan 45-0", "Sportradar"),
 ]
 
 # Events that are NOT 28 Nov: keep them out of the paper, name them here.
