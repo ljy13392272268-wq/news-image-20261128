@@ -51,8 +51,8 @@ BIG = [
         "num": 1,
         "kicker": "UKRAINE \u00b7 WAR",
         "title": "1,246 DOWNED, RUSSIA SAYS",
-        "body": "Moscow claims a record night; Kyiv says 141 of 162 Russian drones "
-                "downed. Strikes kill 10 across Ukraine; a Kyiv substation is hit.",
+        "body": "Moscow claims 1,246 Ukrainian drones downed; Kyiv says 141 of 162 Russian drones "
+                "downed. Strikes kill 10 across Ukraine; Kyiv substation hit.",
         "source": "Reuters \u00b7 AP",
         "tag": "CLAIM",
         "banner": "1,246 IN ONE NIGHT",
@@ -100,13 +100,13 @@ SMALL = [
     {
         "num": 5, "kicker": "LOS ANGELES \u00b7 QUAKE",
         "title": "M5.0, BIGGEST SINCE 2014",
-        "body": "Off Manhattan Beach; 15.8m felt it, no injuries.",
+        "body": "Off Manhattan Beach; 15.8M people felt it, no injuries.",
         "source": "USGS \u00b7 AP", "tag": "CONFIRMED",
         "banner": "M5.0 \u00b7 09:30 PT",
         "lon": -118.4, "lat": 33.9,
     },
     {
-        "num": 6, "kicker": "MYANMAR \u00b7 STRIKES",
+        "num": 6, "kicker": "MRAUK-U \u00b7 STRIKES",
         "title": "~30 KILLED IN DAY OF STRIKES",
         "body": "Wedding and market hit; 21 dead at the wedding, 5 children.",
         "source": "AFP", "tag": "REPORTED",
@@ -117,7 +117,7 @@ SMALL = [
         "num": 7, "kicker": "GREECE \u00b7 STORM",
         "title": "STORM ARGOS SOAKS GREECE",
         "body": "273mm of rain on Corfu; red warnings, floods and landslides.",
-        "source": "EMY \u00b7 Wires", "tag": "OFFICIAL",
+        "source": "EMY \u00b7 Wires", "tag": "CONFIRMED",
         "banner": "273 MM CORFU",
         "lon": 22.0, "lat": 39.0,
     },
@@ -132,7 +132,7 @@ SMALL = [
     {
         "num": 9, "kicker": "QATAR GP \u00b7 F1",
         "title": "RUSSELL TAKES POLE",
-        "body": "Mercedes lock out front row; Russell fastest in all sessions.",
+        "body": "Mercedes lock out front row; Russell fastest in qualifying.",
         "source": "F1 \u00b7 FIA", "tag": "CONFIRMED",
         "banner": "1:21.695",
         "lon": 51.5, "lat": 25.3,
@@ -162,7 +162,7 @@ SMALL = [
         "lon": 34.5, "lat": 31.5,
     },
     {
-        "num": 13, "kicker": "HORMUZ \u00b7 OIL",
+        "num": 13, "kicker": "GULF OF OMAN \u00b7 OIL",
         "title": "US STOPS SANCTION-BUSTER",
         "body": "Pacific Archer stopped; 158 ships redirected, 6 intercepted.",
         "source": "CENTCOM", "tag": "OFFICIAL",
@@ -211,7 +211,7 @@ DATE_CHECK = [
 ]
 
 FOOTER_SOURCES = ("Sources: Reuters \u00b7 AP \u00b7 AFP \u00b7 Al Jazeera \u00b7 Xinhua \u00b7 AAP \u00b7 "
-                   "USGS \u00b7 CEC \u00b7 F1 \u00b7 ICC \u2014 All times UTC")
+                   "USGS \u00b7 CEC \u00b7 F1 \u00b7 ICC \u00b7 and others \u2014 All times UTC unless noted")
 PRESS_LINE = "Compiled after Sat 28 Nov ended in UTC \u00b7 Pictures drawn in code"
 
 TOTAL = 3 + len(SMALL) + len(BRIEFS)

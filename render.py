@@ -6,6 +6,7 @@ Only Pillow and the system DejaVu fonts are used. No network, no clock,
 no randomness, so the output is byte-stable for a fixed input.
 """
 
+import math
 import os
 import sys
 
@@ -77,7 +78,10 @@ def draw_wrapped(draw, x, y, text, fnt, max_w, fill, spacing=3, max_lines=None):
     if max_lines:
         # Never truncate silently: needing more lines than the layout
         # allows is a layout bug, so fail loudly at render time.
-        assert len(lines) <= max_lines, (text, len(lines), max_lines)
+        # Explicit raise (not assert) so the check also runs under -O.
+        if len(lines) > max_lines:
+            raise ValueError("wrap overflow: %r needs %d lines, max %d"
+                             % (text, len(lines), max_lines))
         lines = lines[:max_lines]
     for line in lines:
         draw.text((x, y), line, font=fnt, fill=fill)
@@ -90,11 +94,15 @@ def pill_w(draw, label):
     return int(text_w(draw, label, fnt)) + 12
 
 
-def pill(draw, x, y, label, fill):
+def pill(draw, x, y, label, fill, outline=None):
     fnt = F_SANS_B(10)
     w = pill_w(draw, label)
     h = 16
-    draw.rounded_rectangle([x, y, x + w, y + h], radius=8, fill=fill)
+    if outline is None:
+        draw.rounded_rectangle([x, y, x + w, y + h], radius=8, fill=fill)
+    else:
+        draw.rounded_rectangle([x, y, x + w, y + h], radius=8, fill=fill,
+                               outline=outline, width=1)
     draw.text((x + 6, y + 3), label, font=fnt, fill=(255, 255, 255))
     return w
 
@@ -134,23 +142,27 @@ def scene_drones(draw, x, y, w, h):
         draw.rectangle([x + bx, y + h - bh, x + bx + bw, y + h], fill=(8, 14, 30))
         draw.rectangle([x + bx + 6, y + h - bh + 4, x + bx + 10, y + h - bh + 8],
                        fill=(255, 200, 90))
-    # drones: body + four rotors (kept clear of the title above)
+    # drones: body + four rotors (kept clear of the title above).
+    # White body outline so the grey drone reads against the night sky.
     for dx, dy, s in [(70, 20, 9), (170, 14, 11), (255, 24, 8)]:
         cx, cy = x + dx, y + dy
-        draw.rectangle([cx - s, cy - 3, cx + s, cy + 3], fill=(200, 200, 200))
+        draw.rectangle([cx - s, cy - 3, cx + s, cy + 3], fill=(200, 200, 200),
+                       outline=(255, 255, 255), width=1)
         for ox, oy in [(-s, -s), (s, -s), (-s, s), (s, s)]:
             draw.ellipse([cx + ox - 5, cy + oy - 2, cx + ox + 5, cy + oy + 2],
                          outline=(220, 220, 220), width=1)
         draw.line([cx - s, cy + 3, cx - s - 3, cy + 8], fill=(200, 200, 200), width=2)
         draw.line([cx + s, cy + 3, cx + s + 3, cy + 8], fill=(200, 200, 200), width=2)
-    # explosion burst
+    # explosion burst: jagged orange-red star with a hot core, not a sun.
     cx, cy = x + 210, y + h - 26
-    for ang in range(0, 360, 45):
-        import math
-        ex = cx + 12 * math.cos(math.radians(ang))
-        ey = cy + 12 * math.sin(math.radians(ang))
-        draw.line([cx, cy, ex, ey], fill=(255, 170, 40), width=2)
-    draw.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=(255, 220, 120))
+    pts = []
+    for i in range(12):
+        ang = math.radians(i * 30 + (6 if i % 2 else -6))
+        r = 15 if i % 2 == 0 else 6
+        pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
+    draw.polygon(pts, fill=(255, 90, 20))
+    draw.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=(255, 200, 60))
+    draw.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=(255, 240, 180))
 
 
 def scene_ballot(draw, x, y, w, h):
@@ -159,8 +171,8 @@ def scene_ballot(draw, x, y, w, h):
     draw.rectangle([x + 14, y + 8, x + 74, y + 30], fill=(179, 35, 27))
     draw.rectangle([x + 14, y + 8, x + 38, y + 30], fill=(20, 38, 74))
     draw.ellipse([x + 20, y + 13, x + 32, y + 25], fill=(255, 255, 255))
-    # ballot box
-    bx, by, bw, bh = x + 110, y + 14, 120, 44
+    # ballot box (bottom exactly at the scene edge, never past it)
+    bx, by, bw, bh = x + 110, y + 14, 120, 34
     draw.rectangle([bx, by, bx + bw, by + bh], fill=(20, 38, 74))
     draw.rectangle([bx, by, bx + bw, by + 8], fill=(179, 35, 27))
     draw.rectangle([bx + bw // 2 - 14, by + 2, bx + bw // 2 + 14, by + 6], fill=(247, 242, 231))
@@ -170,9 +182,9 @@ def scene_ballot(draw, x, y, w, h):
                    outline=(20, 38, 74), width=1)
     draw.line([px + 8, py + 11, px + 18, py + 18, px + 44, py + 3],
               fill=GREEN, width=4)
-    # check boxes row
+    # check boxes row (kept inside the scene's right edge)
     for i, col in enumerate([GREEN, (179, 35, 27), (31, 78, 121)]):
-        cx = x + 250 + i * 22
+        cx = x + 246 + i * 22
         draw.rectangle([cx, y + h - 22, cx + 16, y + h - 6], outline=INK, width=2)
         if i == 0:
             draw.line([cx + 3, y + h - 13, cx + 7, y + h - 9, cx + 13, y + h - 19],
@@ -186,15 +198,16 @@ def scene_parliament(draw, x, y, w, h):
     # flag pole + blue flag
     draw.line([x + 22, y + 6, x + 22, y + h - 8], fill=INK, width=2)
     draw.polygon([(x + 22, y + 6), (x + 52, y + 12), (x + 22, y + 18)], fill=(31, 78, 121))
-    # building: steps, columns, pediment
-    bx, by = x + 70, y + 12
+    # building: steps, columns, pediment. Shifted up so the base and the
+    # red step end inside the scene, never in the cream strip or banner.
+    bx, by = x + 70, y + 2
     draw.polygon([(bx, by + 12), (bx + 110, by + 12), (bx + 55, by)], fill=(20, 38, 74))
     for i in range(5):
         cx = bx + 12 + i * 22
         draw.rectangle([cx, by + 14, cx + 8, by + 38], fill=(255, 252, 244),
                        outline=(20, 38, 74), width=1)
     draw.rectangle([bx, by + 38, bx + 110, by + 44], fill=(20, 38, 74))
-    draw.rectangle([bx - 8, by + 44, bx + 118, by + 50], fill=(179, 35, 27))
+    draw.rectangle([bx - 8, by + 44, bx + 118, by + 46], fill=(179, 35, 27))
     # crowd dots
     for i, cx in enumerate(range(bx + 10, bx + 105, 16)):
         draw.ellipse([cx, y + h - 10, cx + 6, y + h - 4],
@@ -262,9 +275,24 @@ CONTINENTS = [
      (153, -32), (153, -27), (150, -22), (146, -19), (142, -11), (142, -15),
      (137, -12), (135, -11), (132, -12), (130, -13), (126, -14), (122, -17),
      (118, -20)],
-    # New Zealand
-    [(167, -45), (170, -43), (173, -41), (175, -38), (178, -38), (176, -40),
-     (173, -42), (170, -44), (167, -46)],
+    # New Zealand (widened so Christchurch sits on land, not in the sea)
+    [(166.5, -46), (168, -44), (170, -42), (172.5, -40.5), (174.5, -38.5),
+     (176.5, -37.5), (178, -38), (176, -40), (174.5, -42), (173, -44),
+     (170.5, -46), (166.5, -46)],
+    # Arabian peninsula (coarse: Bab el-Mandeb up the Red Sea coast,
+    # around the Gulf coast back to the Levant)
+    [(43, 12.7), (45, 14), (48, 15.5), (52, 17), (55, 19.5), (58, 21.5),
+     (59.8, 22.5), (58.4, 23.6), (57, 24.5), (56.3, 26.2), (56.5, 26.5),
+     (54, 26), (52, 26.5), (50, 28), (48, 30), (44, 29), (40, 31),
+     (38, 31.5), (36.5, 30.5), (35, 29), (36, 27), (38, 24), (39.5, 21),
+     (41, 17), (43, 12.7)],
+    # Levant coast strip (Syria/Lebanon/Israel/Gaza down to Egypt's coast)
+    [(36, 36), (35.9, 34.5), (35.4, 33), (35.1, 31.8), (34.6, 31.2),
+     (34.2, 30), (33, 30.3), (32.3, 31.2), (31.5, 32.5), (32, 34),
+     (34, 35.5), (36, 36)],
+    # Taiwan (slightly enlarged so it reads at 300 px)
+    [(119.8, 26), (121.5, 25.8), (122.8, 24.5), (122.5, 22.8), (121, 22),
+     (119.8, 23.5)],
 ]
 
 
@@ -284,8 +312,10 @@ def draw_map(draw, x, y, w, h, stories13):
     # Fixed nudges for pins whose true spots collide: the disc is drawn
     # at the nudged spot, with a thin leader back to the true spot.
     # Chosen so every pair of discs stays at least ~13px apart (r=6).
-    PIN_OFFSETS = {3: (-12, 4), 7: (-10, 4), 9: (-6, -8), 10: (8, -4),
-                   12: (0, 8), 13: (10, 6)}
+    # Pins 9 (Doha) and 12 (Gaza) sit on their true spots now that the
+    # peninsula and Levant coast are drawn; the old nudges put 9 over
+    # Iraq/Syria and 12 over Egypt/Sudan.
+    PIN_OFFSETS = {3: (-9, -4), 7: (-10, 4), 10: (0, -8), 13: (10, 6)}
     for item in stories13:
         px, py = project(item["lon"], item["lat"], box)
         ox, oy = PIN_OFFSETS.get(item["num"], (0, 0))
@@ -295,10 +325,21 @@ def draw_map(draw, x, y, w, h, stories13):
         r = 6
         draw.ellipse([px - r, py - r, px + r, py + r], fill=RED,
                      outline=(255, 255, 255), width=1)
-        fnt = F_SANS_B(9)
+        # Two-digit labels need a smaller font: at 9px they are 12.5px
+        # wide, wider than the 12px disc, so the white digits spill onto
+        # the pale map and get cut. (No condensed font is installed on
+        # this system, so 8px regular bold is used instead: 11.1px.)
         label = str(item["num"])
-        tw = text_w(draw, label, fnt)
-        draw.text((px - tw / 2, py - 5), label, font=fnt, fill=(255, 255, 255))
+        if len(label) > 1:
+            fnt = F_SANS_B(8)
+            tw = text_w(draw, label, fnt)
+            draw.text((px - tw / 2, py - 4), label, font=fnt,
+                      fill=(255, 255, 255))
+        else:
+            fnt = F_SANS_B(9)
+            tw = text_w(draw, label, fnt)
+            draw.text((px - tw / 2, py - 5), label, font=fnt,
+                      fill=(255, 255, 255))
 
 
 # ---------------------------------------------------------------- cards
@@ -326,7 +367,10 @@ def draw_small_card(draw, x, y, w, h, item):
     fnt = F_SANS_B(11)
     draw.text((x + 6, y + 3), item["banner"], font=fnt, fill=(255, 255, 255))
     tw = pill_w(draw, item["tag"])
-    pill(draw, x + w - tw - 3, y + 1, item["tag"], TAG_FILL[item["tag"]])
+    # White outline so the pill reads on the dark strip (OFFICIAL blue
+    # on INK was nearly invisible).
+    pill(draw, x + w - tw - 3, y + 1, item["tag"], TAG_FILL[item["tag"]],
+         outline=(255, 255, 255))
     # header: number + kicker, full width now the tag lives on the strip
     hy = y + 22
     num_disc(draw, x + 11, hy + 8, item["num"], r=10)
