@@ -75,6 +75,9 @@ def wrap(draw, text, fnt, max_w):
 def draw_wrapped(draw, x, y, text, fnt, max_w, fill, spacing=3, max_lines=None):
     lines = wrap(draw, text, fnt, max_w)
     if max_lines:
+        # Never truncate silently: needing more lines than the layout
+        # allows is a layout bug, so fail loudly at render time.
+        assert len(lines) <= max_lines, (text, len(lines), max_lines)
         lines = lines[:max_lines]
     for line in lines:
         draw.text((x, y), line, font=fnt, fill=fill)
@@ -127,12 +130,12 @@ def scene_drones(draw, x, y, w, h):
     # skyline
     for bx, bw, bh in [(0, 34, 16), (38, 26, 22), (68, 40, 14), (112, 30, 20),
                        (146, 36, 12), (186, 28, 18), (218, 34, 15), (256, 30, 21),
-                       (290, 32, 13)]:
+                       (278, 32, 13)]:
         draw.rectangle([x + bx, y + h - bh, x + bx + bw, y + h], fill=(8, 14, 30))
         draw.rectangle([x + bx + 6, y + h - bh + 4, x + bx + 10, y + h - bh + 8],
                        fill=(255, 200, 90))
-    # drones: body + four rotors
-    for dx, dy, s in [(70, 12, 9), (170, 6, 11), (255, 16, 8)]:
+    # drones: body + four rotors (kept clear of the title above)
+    for dx, dy, s in [(70, 20, 9), (170, 14, 11), (255, 24, 8)]:
         cx, cy = x + dx, y + dy
         draw.rectangle([cx - s, cy - 3, cx + s, cy + 3], fill=(200, 200, 200))
         for ox, oy in [(-s, -s), (s, -s), (-s, s), (s, s)]:
@@ -278,15 +281,24 @@ def draw_map(draw, x, y, w, h, stories13):
     for poly in CONTINENTS:
         pts = [project(lon, lat, box) for lon, lat in poly]
         draw.polygon(pts, fill=MAP_LAND, outline=(180, 168, 140))
+    # Fixed nudges for pins whose true spots collide: the disc is drawn
+    # at the nudged spot, with a thin leader back to the true spot.
+    # Chosen so every pair of discs stays at least ~13px apart (r=6).
+    PIN_OFFSETS = {3: (-12, 4), 7: (-10, 4), 9: (-6, -8), 10: (8, -4),
+                   12: (0, 8), 13: (10, 6)}
     for item in stories13:
         px, py = project(item["lon"], item["lat"], box)
-        r = 9
+        ox, oy = PIN_OFFSETS.get(item["num"], (0, 0))
+        if (ox, oy) != (0, 0):
+            draw.line([px, py, px + ox, py + oy], fill=RED, width=1)
+            px, py = px + ox, py + oy
+        r = 6
         draw.ellipse([px - r, py - r, px + r, py + r], fill=RED,
                      outline=(255, 255, 255), width=1)
-        fnt = F_SANS_B(10)
+        fnt = F_SANS_B(9)
         label = str(item["num"])
         tw = text_w(draw, label, fnt)
-        draw.text((px - tw / 2, py - 7), label, font=fnt, fill=(255, 255, 255))
+        draw.text((px - tw / 2, py - 5), label, font=fnt, fill=(255, 255, 255))
 
 
 # ---------------------------------------------------------------- cards
@@ -303,7 +315,7 @@ def draw_big_card(draw, x, y, w, h, item):
     banner(draw, x + 8, sy + 52, w - 16, item["banner"])
     by = sy + 76
     draw_wrapped(draw, x + 8, by, item["body"], F_SANS(12), w - 16, INK,
-                 spacing=1, max_lines=3)
+                 spacing=0, max_lines=3)
     draw.text((x + 8, y + h - 14), item["source"], font=F_SANS(10), fill=GREY_DARK)
 
 
@@ -417,14 +429,14 @@ def build():
     for i, (text, src) in enumerate(stories.BRIEFS):
         col, row = divmod(i, 10)
         bx = ax + col * (col_w + 12)
-        byy = bot_y + 18 + row * 12
+        byy = bot_y + 16 + row * 12
         draw.rectangle([bx, byy + 2, bx + 7, byy + 9],
-                       fill=region_colours[i % len(region_colours)])
+                       fill=INK)
         draw.text((bx + 11, byy), "%s \u2014 %s" % (text, src), font=fnt,
                   fill=INK)
 
     # DATE CHECK
-    dy, dh = 876, 84
+    dy, dh = 876, 96
     draw.rectangle([x0, dy, W - MARGIN, dy + dh], fill=RED)
     draw.text((x0 + 8, dy + 5), "DATE CHECK \u2014 NOT IN TODAY'S PAPER",
               font=F_SANS_B(13), fill=(255, 255, 255))
@@ -432,12 +444,12 @@ def build():
     for i, (when, what) in enumerate(stories.DATE_CHECK):
         col, row = divmod(i, 6)
         bx = x0 + 8 + col * col_w
-        byy = dy + 24 + row * 10
+        byy = dy + 22 + row * 11
         draw.text((bx, byy), when, font=F_SANS_B(10), fill=(255, 220, 120))
         draw.text((bx + 52, byy), what, font=F_SANS(10), fill=(255, 255, 255))
 
     # footer
-    fy = 964
+    fy = 976
     draw.text((x0, fy), "HOW SURE:  CONFIRMED 2+ outlets  \u00b7  OFFICIAL on the record  "
               "\u00b7  REPORTED single outlet  \u00b7  CLAIM one side's account",
               font=F_SANS_B(10), fill=INK)
