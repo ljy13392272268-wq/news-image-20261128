@@ -468,16 +468,22 @@ def build():
     # big cards
     by, bh = 258, 214
     bw = (CW - 16) // 3
+    # The 2 px remainder (980 = 3*326 + 2) goes to the last column so all
+    # three right edges land on x=1010 with the top rule and DATE CHECK.
+    big_widths = [bw, bw, CW - 16 - 2 * bw]
     for i, item in enumerate(stories.BIG):
-        draw_big_card(draw, x0 + i * (bw + 8), by, bw, bh, item)
+        draw_big_card(draw, x0 + i * (bw + 8), by, big_widths[i], bh, item)
 
     # small cards: 5 x 2
     sy, sh = 476, 126
     sw = (CW - 32) // 5
+    # The 4 px remainder (964 = 5*192 + 4) goes to the last column so all
+    # five right edges land on x=1010 with the top rule and DATE CHECK.
+    small_widths = [sw, sw, sw, sw, CW - 32 - 4 * sw]
     for i, item in enumerate(stories.SMALL):
         row, col = divmod(i, 5)
         draw_small_card(draw, x0 + col * (sw + 8), sy + row * (sh + 4),
-                        sw, sh, item)
+                        small_widths[col], sh, item)
 
     # bottom: map + ALSO
     bot_y, bot_h = 736, 136
@@ -499,7 +505,7 @@ def build():
     # DATE CHECK
     dy, dh = 876, 96
     draw.rectangle([x0, dy, W - MARGIN, dy + dh], fill=RED)
-    draw.text((x0 + 8, dy + 5), "DATE CHECK \u2014 NOT IN TODAY'S PAPER",
+    draw.text((x0 + 8, dy + 5), "DATE CHECK \u2014 NOT 28 NOV",
               font=F_SANS_B(13), fill=(255, 255, 255))
     col_w = (CW - 16) / 2
     for i, (when, what) in enumerate(stories.DATE_CHECK):

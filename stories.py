@@ -20,7 +20,7 @@ KPI = [
     ("12 YRS", "of Labor rule in Victoria"),
     ("10 / 110", "killed, hurt in Kunar"),
     ("M5.0", "LA's biggest since 2014"),
-    ("~30", "killed in Myanmar strikes"),
+    ("~30", "killed in Mrauk-U strikes"),
 ]
 
 # (name, count) -- must add up to 32, the story total.
