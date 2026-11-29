@@ -185,13 +185,13 @@ BRIEFS = [
     ("Charlotte sweep Chicago 2-1, 95th-minute winner", "TSN"),
     ("Houston 3-2 San Jose, Foster 94th-minute winner", "theScore"),
     ("Philadelphia Union 1-0 New England in Game 2", "theScore"),
-    ("Tryon 56 off 17 sends Renegades to WBBL final", "cricket.com.au"),
+    ("Tryon 56 off 17 lifts Renegades to WBBL final", "cricket.com.au"),
     ("Taal plume reaches 700 m, Alert Level 1 holds", "PHIVOLCS"),
     ("Bulgaria Code Red snow, gales in 6 districts", "Wires"),
     ("McCrae landslide damages house after rain", "Wires"),
     ("Albertinia wildfire burns uncontained", "Wires"),
     ("Bitcoin holds below $60,000 at ~$59,300", "Finnhub"),
-    ("Cloud One breach via unpatched server", "Reports"),
+    ("Air Force's Cloud One breach via unpatched server", "Reports"),
 ]
 
 # Events that are NOT 28 Nov: keep them out of the paper, name them here.
