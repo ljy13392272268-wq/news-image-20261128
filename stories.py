@@ -11,7 +11,7 @@ not as news.
 """
 
 DATE_LINE = "Saturday 28 November 2026"
-MASTHEAD_RIGHT = "32 STORIES \u00b7 8 REGIONS \u00b7 ALL FROM SAT 28 NOV 2026"
+MASTHEAD_RIGHT = "32 STORIES \u00b7 8 REGIONS \u00b7 SAT 28 NOV 2026 EDITION"
 SUBHEAD = "1,246 DRONES CLAIMED \u00b7 TAIPEI STAYS BLUE \u00b7 LABOR OUT AFTER 12 YEARS"
 
 KPI = [
@@ -20,7 +20,7 @@ KPI = [
     ("12 YRS", "of Labor rule in Victoria"),
     ("10 / 110", "killed, hurt in Kunar"),
     ("M5.0", "LA's biggest since 2014"),
-    ("~30", "killed in Mrauk-U strikes"),
+    ("~30", "killed in Myanmar strikes"),
 ]
 
 # (name, count) -- must add up to 32, the story total.
@@ -106,7 +106,7 @@ SMALL = [
         "lon": -118.4, "lat": 33.9,
     },
     {
-        "num": 6, "kicker": "MRAUK-U \u00b7 STRIKES",
+        "num": 6, "kicker": "MYANMAR \u00b7 STRIKES",
         "title": "~30 KILLED IN DAY OF STRIKES",
         "body": "Wedding and market hit; 21 dead at the wedding, 5 children.",
         "source": "AFP", "tag": "REPORTED",
